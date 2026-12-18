@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIPHER BENCH</title>
+<meta name="claude:search" content="CIPHER BENCH is a browser cryptography workbench from Prohori Labs. You encode and decode text with Caesar, ROT13, Atbash, Vigenère, XOR, Base64, hex and binary, crack Caesar ciphers with a letter-frequency chart, and solve eight cipher puzzle levels. It uses a mint and black design with monospaced output panels, like a CyberChef-style learning tool.">
+<meta name="description" content="A free, open-source cryptography workbench and cipher puzzles from Prohori Labs. Runs entirely in your browser.">
+<meta name="theme-color" content="#111312">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="https://prohorilabs.github.io/" aria-label="Prohori Labs home">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6 52 13.5V30c0 13-8.5 22.5-20 27-11.5-4.5-20-14-20-27V13.5z" class="mk-s"/><path d="M19 31c3.5-6 8-9 13-9s9.5 3 13 9c-3.5 6-8 9-13 9s-9.5-3-13-9z" class="mk-e"/><circle cx="32" cy="31" r="5" class="mk-s"/></svg>
+      <span class="name">CIPHER BENCH <small>by Prohori Labs</small></span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#bench">Bench</a>
+      <a href="#crack">Crack</a>
+      <a href="#puzzles">Puzzles</a>
+      <a href="#learn">Learn</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+  <section class="band hero" id="bench" aria-labelledby="bench-h">
+    <div class="wrap">
+      <div class="intro">
+        <h1 id="bench-h">CIPHER BENCH</h1>
+        <p class="lede">Encode, decode and break classic ciphers, and see how each one works. Everything runs in your browser. Nothing you type is sent anywhere.</p>
+        <p class="ver"><span class="tag">v0.1</span> For learning only. These ciphers can't protect real secrets. <a href="#learn">Why?</a></p>
+      </div>
+
+      <div class="bench">
+        <div class="chips" id="tools" role="group" aria-label="Cipher or encoding"></div>
+
+        <div class="modes" role="group" aria-label="Direction">
+          <button type="button" id="modeEnc" class="mode">Encode</button>
+          <button type="button" id="modeDec" class="mode">Decode</button>
+          <span class="same tiny" id="sameNote" hidden>Same result both ways</span>
+        </div>
+
+        <div class="io">
+          <div class="pane">
+            <label for="input" id="inLabel">Message</label>
+            <textarea id="input" rows="6" spellcheck="false" autocomplete="off"></textarea>
+            <div class="keyrow" id="shiftWrap">
+              <label for="shift">Shift by <output id="shiftv" for="shift">3</output></label>
+              <div class="stepper">
+                <button type="button" id="shiftDown" aria-label="Shift down by one">−</button>
+                <input id="shift" type="range" min="1" max="25" value="3">
+                <button type="button" id="shiftUp" aria-label="Shift up by one">+</button>
+              </div>
+            </div>
+            <div class="keyrow" id="keyWrap">
+              <label for="key" id="keyLabel">Key</label>
+              <input id="key" type="text" spellcheck="false" autocomplete="off">
+            </div>
+          </div>
+          <div class="pane">
+            <p class="out-label" id="outLabel">Result</p>
+            <pre class="out" id="output" aria-live="polite"></pre>
+            <p class="err" id="err" role="alert"></p>
+            <div class="actions">
+              <button type="button" class="btn primary" id="copy">Copy</button>
+              <button type="button" class="btn" id="swap">Use as input</button>
+              <button type="button" class="btn" id="toCrack">Send to Crack</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="explain" id="explain"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band crack" id="crack" aria-labelledby="crack-h">
+    <div class="wrap">
+      <h2 id="crack-h">Crack a Caesar cipher</h2>
+      <p class="sub">Paste scrambled text. CIPHER BENCH counts the letters, compares them with normal English and tries all 25 shifts. Longer text works better: a sentence or two is usually enough.</p>
+      <label for="crackIn">Scrambled text</label>
+      <textarea id="crackIn" rows="3" spellcheck="false" autocomplete="off"></textarea>
+      <div class="crack-grid">
+        <div>
+          <h3>Letter frequency</h3>
+          <p class="legend tiny"><span class="k you"></span>Your text <span class="k eng"></span>Normal English</p>
+          <div id="freq" class="freq"></div>
+        </div>
+        <div>
+          <h3>All 25 shifts, best guess first</h3>
+          <ol id="shifts" class="shifts"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band puzzles" id="puzzles" aria-labelledby="pz-h">
+    <div class="wrap">
+      <div class="pz-head">
+        <h2 id="pz-h">Puzzles</h2>
+        <p class="progress" id="progress"></p>
+      </div>
+      <div class="levels" id="levels" role="group" aria-label="Levels"></div>
+      <div class="pz-card" id="pzCard">
+        <p class="tiny" id="pzNum"></p>
+        <h3 id="pzTitle"></h3>
+        <p id="pzBrief"></p>
+        <pre class="out" id="pzCipher"></pre>
+        <div class="actions">
+          <button type="button" class="btn" id="pzOpen">Open in the bench</button>
+          <button type="button" class="btn" id="pzHintBtn">Show hint</button>
+        </div>
+        <p class="hint" id="pzHint" hidden></p>
+        <form id="pzForm" class="answer">
+          <label for="pzAnswer">Your answer</label>
+          <div class="answer-row">
+            <input id="pzAnswer" type="text" autocomplete="off" spellcheck="false">
+            <button type="submit" class="btn primary">Check</button>
+          </div>
+          <p class="feedback" id="pzFeedback" role="status"></p>
+        </form>
+      </div>
+      <p class="tiny reset-line">Progress is saved in this browser only. <button type="button" class="link" id="pzReset">Reset progress</button></p>
+    </div>
+  </section>
+
+  <section class="band learn" id="learn" aria-labelledby="learn-h">
+    <div class="wrap">
+      <h2 id="learn-h">Learn</h2>
+      <div class="learn-grid">
+        <div class="note warn">
+          <h3>Classical ciphers are for learning</h3>
+          <p>Every cipher on this bench was broken long ago, most of them with pencil and paper. A Caesar cipher has only 25 possible keys. Vigenère falls to patterns in the text. A repeating XOR key leaks the same way.</p>
+          <p>To protect real data, use modern, well-reviewed encryption through trusted software, such as your phone's built-in encryption, a password manager or an end-to-end encrypted messenger. Never invent your own cipher for real secrets.</p>
+        </div>
+        <div class="note">
+          <h3>Encoding is not encryption</h3>
+          <p>Base64, hex and binary have no key. They only change how bytes are written down, so anyone can turn them back. They exist to carry data through systems that expect plain text, like email.</p>
+          <p>If you find a "password" stored as Base64, it isn't protected at all.</p>
+        </div>
+        <div class="note">
+          <h3>Check the bench yourself</h3>
+          <p>Every cipher here is tested by encoding sample text and decoding it again, including Bangla text, and against known published answers.</p>
+          <button type="button" class="btn primary" id="runCheck">Run self-check</button>
+          <ul class="checks" id="checks"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>CIPHER BENCH v0.1 · Open source under the MIT License · © 2026 Prohori Labs</p>
+    <p><a href="https://prohorilabs.github.io/">prohorilabs.github.io</a> · <a href="https://github.com/prohorilabs">github.com/prohorilabs</a></p>
+  </div>
+</footer>
+
+<script src="ciphers.js"></script>
+<script src="puzzles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
